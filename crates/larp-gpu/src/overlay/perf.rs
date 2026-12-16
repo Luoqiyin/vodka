@@ -948,7 +948,8 @@ mod sampler {
     /// What limits the frame rate (`super::super::advisor`): the figure,
     /// and under it what helps.
     fn limiter_rows(rows: &mut Vec<Row>, d: &super::super::advisor::Diagnosis) {
-        rows.push(line("Limiter", d.short(), d.tone()));
+        let label = if super::super::is_zh_cn() { "限帧" } else { "Limiter" };
+        rows.push(line(label, d.short(), d.tone()));
         if let Some(tip) = d.tip() {
             rows.push(Row { band: Band::Plain, spans: vec![right(tip, Tone::Dim)] });
         }

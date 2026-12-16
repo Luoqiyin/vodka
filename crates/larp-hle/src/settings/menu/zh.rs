@@ -102,6 +102,10 @@ pub(super) fn setting_label(def: &Setting) -> &'static str {
         "resolution" => "输出分辨率",
         "display_mode" => "窗口模式",
         "hdr" => "HDR10 高动态范围",
+        "hdr_peak_brightness" => "HDR 峰值亮度",
+        "hdr_black_level" => "HDR 黑色电平",
+        "hdr_brightness" => "HDR 亮度",
+        "hdr_paper_white" => "HDR 界面亮度",
         "frame_rate" => "帧率上限",
         "upscaler" => "超分辨率方案",
         "upscaler_mode" => "超分辨率档位",
@@ -114,6 +118,7 @@ pub(super) fn setting_label(def: &Setting) -> &'static str {
         "frame_generator" => "帧生成后端",
         "reflex" => "NVIDIA Reflex 低延迟",
         "frame_warp" => "Reflex 2 帧扭曲 (实验)",
+        "frame_warp_reach" => "帧扭曲最大角度",
         "texture_detail" => "流式纹理精度",
         "depth_of_field" => "景深模糊",
         "first_person" => "第一人称视角",
@@ -132,7 +137,9 @@ pub(super) fn setting_label(def: &Setting) -> &'static str {
         "motion_blur_scale" => "动态模糊强度",
         "gamma" => "伽马值 (Gamma)",
         "sync_interval" => "垂直同步间隔",
+        "rain_fix" => "降雨修复覆盖 (F10)",
         "panel_scale" => "F9 性能面板缩放",
+        "perf_alerts" => "性能提醒",
         // Untested / Advanced
         "desired_fps" => "目标帧率 (未实测)",
         "directional_shadow_quality" => "太阳阴影质量",
@@ -227,12 +234,24 @@ pub(super) fn setting_about(def: &Setting) -> &'static str {
             "无边框全屏：铺满屏幕、支持 Direct Flip 且秒切 Alt+Tab（默认）。窗口化：带边框可拖动窗口。游戏内可按 Alt+Enter 切换。"
         }
         "hdr" => "HDR10 输出（BT.2020 PQ）。需先在 Windows 显示设置中开启 HDR，否则自动回退 SDR。",
+        "hdr_peak_brightness" => {
+            "HDR 高光峰值亮度（单位：尼特）。设为显示器的峰值亮度；游戏默认 1000。"
+        }
+        "hdr_black_level" => {
+            "HDR 下阴影有多暗（0–100）。数值越低黑色越深；暗部细节丢失时调高。游戏默认 50。"
+        }
+        "hdr_brightness" => {
+            "HDR 画面整体亮度（0–100），高光不会超过峰值亮度。游戏默认 50。"
+        }
+        "hdr_paper_white" => {
+            "HDR 下游戏 HUD、菜单以及 F9/F10 叠加层的亮度（单位：尼特）。默认 150。"
+        }
         "frame_rate" => "游戏原生目标帧率上限（影响游戏帧间隔与物理时钟步长）。",
         "upscaler" => {
             "关闭则使用游戏自带 TAAU。选择 DLSS、FSR 或 XeSS 可启用高质量超分辨率并自由调节渲染比例。"
         }
         "upscaler_mode" => {
-            "原生即 DLAA 抗锯齿（DLSS）。Series S 实验性支持最高 2560x1440。1080P 下质量档内部渲染为 1280x720。"
+            "Series S 默认「质量」（1080P 下为 1280x720），Series X 默认「性能」。Series S 的原生 DLAA 为实验性，最高 2560x1440。"
         }
         "upscaler_sharpening" => {
             "超分画面锐化强度（关闭至 1.0）：DLSS 下使用 AMD RCAS/CAS，FSR 下使用内置 RCAS。"
@@ -259,7 +278,10 @@ pub(super) fn setting_about(def: &Setting) -> &'static str {
             "NVIDIA 低延迟模式，尽量推迟每帧采样以降低操作延迟；开启+增强还会锁定显卡高频。"
         }
         "frame_warp" => {
-            "实验性 NVIDIA Reflex 2 帧扭曲（需 nvngx_latewarp.dll），显示前按最新视角重投影 3D 画面且不扭曲 HUD。"
+            "实验性。按最新瞄准方向重投影 3D 画面。需要 RTX、nvngx_latewarp.dll 与超分；可单独使用或搭配 DLSS 帧生成，不支持 FSR/XeSS 帧生成。默认关闭。"
+        }
+        "frame_warp_reach" => {
+            "帧扭曲每帧最多可转动的角度（第三人称、载具和低帧率时更小）。超过 1.9 会离开 NGX 最干净的核：边缘拖影更多。"
         }
         "texture_detail" => {
             "将流式贴图全局降级 1~2 档以大幅节省显存（每降 1 级约省 75% 近景贴图显存），显存爆满时使用。"
@@ -289,7 +311,11 @@ pub(super) fn setting_about(def: &Setting) -> &'static str {
         "motion_blur_scale" => "动态模糊强度系数（游戏默认为 1）。",
         "gamma" => "画面伽马亮度曲线，游戏默认值 15 对应 2.4。",
         "sync_interval" => "垂直同步刷新间隔，仅在帧率上限为 0 时决定帧率。",
+        "rain_fix" => {
+            "默认跟随启动器；选择开启或关闭会立即覆盖。任务与过场动画保留自身的降雨效果。"
+        }
         "panel_scale" => "调整左上角 F9 性能监控面板及文字大小（75%~200%）。",
+        "perf_alerts" => "性能提醒：自动=仅在显存、内存或着色器编译拖慢帧率时提醒（按 F11 可隐藏）；始终显示=在屏幕顶部显示限制帧率的因素；关闭=不显示。",
         "desired_fps" => "游戏内保留的目标帧率字段（未确认有读取点）。",
         "directional_shadow_quality" => "太阳平行光阴影质量。",
         "global_illumination_quality" => "全局光照（GI）质量。",
@@ -408,7 +434,9 @@ fn translate_token(s: &str) -> String {
         "on" => "开启".into(),
         "boost" => "开启+增强".into(),
         "auto" => "自动".into(),
+        "always" => "始终显示".into(),
         "auto (1.5s)" => "自动 (1.5秒)".into(),
+        "launcher" => "跟随启动器".into(),
         "borderless" => "无边框全屏".into(),
         "windowed" => "窗口化".into(),
         "native" => "原生 (DLAA)".into(),
@@ -594,8 +622,16 @@ pub(super) fn translate_status(status: String) -> String {
         return status;
     }
     let s = status.as_str();
+    if s == "No effect while HDR10 is inactive." {
+        return "HDR10 未开启时无效。".into();
+    }
+    if let Some(rest) = s.strip_prefix("HDR10 display peak used by the game is ")
+        && let Some(num) = rest.strip_suffix(" nits.")
+    {
+        return format!("游戏实际使用的 HDR10 显示器峰值亮度为 {num} 尼特。");
+    }
     if s.contains("Install DLSS 5 NR via Get Runtimes") {
-        return "DLSS 5 未安装：请在启动器「获取运行库」中安装 DLSS 5 NR。".into();
+        return "DLSS 5 未安装：请在启动器「系统 → 运行库」中安装 DLSS 5 NR。".into();
     }
     if s.contains("Enable DLSS, FSR or XeSS upscaling to use Neural Rendering") {
         return "请先开启 DLSS、FSR 或 XeSS 超分辨率，再启用 DLSS 5 神经渲染。".into();
@@ -604,13 +640,13 @@ pub(super) fn translate_status(status: String) -> String {
         return "需要原生 Windows 与 GeForce RTX 20/30/40/50 显卡。".into();
     }
     if s.contains("Invalid openNR DLL") {
-        return "openNR DLL 校验失败，请在启动器「获取运行库」中重新安装。".into();
+        return "openNR DLL 校验失败，请在启动器「系统 → 运行库」中重新安装。".into();
     }
     if s.contains("Invalid NVIDIA signature on nvngx_dlssnr.dll") {
         return "nvngx_dlssnr.dll 的 NVIDIA 签名无效。".into();
     }
     if s.contains("Cannot load openNR") {
-        return "无法加载 openNR，请检查「获取运行库」中的 DLSS 5 安装状态。".into();
+        return "无法加载 openNR，请检查启动器「系统 → 运行库」中的 DLSS 5 安装状态。".into();
     }
     if s.contains("NGX did not offer DLSS 5") {
         return "NGX 未提供 DLSS 5 支持，请检查显卡驱动 (610.88+) 与运行库。".into();
@@ -642,10 +678,34 @@ pub(super) fn translate_status(status: String) -> String {
         return "显卡驱动拒绝了该模式。".into();
     }
     if s.starts_with("nvngx_latewarp.dll not found") {
-        return "未找到 nvngx_latewarp.dll（请放入 dlss/ 或 streamline/）。".into();
+        return "未找到 nvngx_latewarp.dll（可在启动器「系统 → 运行库」中安装，或放入 dlss/）。".into();
+    }
+    if s.starts_with("nvngx_latewarp.dll missing") {
+        return "未找到 nvngx_latewarp.dll（可在启动器「系统 → 运行库」中一键安装，或复制到 dlss/）。".into();
+    }
+    if s.starts_with("NVIDIA Reflex 2 unavailable: NGX feature 15 failed") {
+        return "NVIDIA Reflex 2 不可用：NGX 特性 15 失败（详见日志）。".into();
+    }
+    if s.starts_with("Paused: frame generation is on and LARP_FRAME_WARP_WITH_FG=0") {
+        return "已暂停：帧生成已开启且 LARP_FRAME_WARP_WITH_FG=0。".into();
+    }
+    if s.starts_with("Paused: FSR/XeSS frame generation") {
+        return "已暂停：正在使用 FSR/XeSS 帧生成（请改用 DLSS 或关闭帧生成）。".into();
+    }
+    if s.starts_with("Paused: DLSS-G refused the distortion field") {
+        return "已暂停：DLSS-G 拒绝了畸变场（调整窗口尺寸前保持暂停）。".into();
+    }
+    if s.starts_with("Paused: picture stretched to the window") {
+        return "已暂停：画面被拉伸到窗口。".into();
+    }
+    if s.starts_with("NVIDIA Reflex 2 ready") {
+        return "NVIDIA Reflex 2 就绪（镜头转动时启用扭曲）。".into();
+    }
+    if s == "Rain Fix unavailable. Requires the weather hook for build 1.0.2.1." {
+        return "降雨修复不可用：需要适用于 1.0.2.1 的天气钩子。".into();
     }
     if s.starts_with("NVIDIA Reflex 2 (calibrating") {
-        return "NVIDIA Reflex 2（正在校准视角...）".into();
+        return "NVIDIA Reflex 2（正在校准鼠标...）".into();
     }
     if s.starts_with("NVIDIA Reflex 2 (NGX)") {
         return status.replace("input age", "输入延迟").replace(" deg", "°");

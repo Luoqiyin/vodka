@@ -839,7 +839,7 @@ fn title_bar(page: usize) -> Row {
     let tabs = if zh_on {
         ["画面", "HDR 与特效", "未测", "操作设置"]
     } else {
-        ["Picture", "HDR & FX", "Untested", "Controls"]
+        PAGE_NAMES
     };
     let formatted: Vec<String> = tabs
         .iter()
@@ -850,11 +850,7 @@ fn title_bar(page: usize) -> Row {
         .iter()
         .map(|t| overlay::display_width(t) as u16 + 1)
         .sum();
-    let mut column = if zh_on {
-        COLUMNS.saturating_sub(total_w + 1)
-    } else {
-        42
-    };
+    let mut column = COLUMNS.saturating_sub(total_w + 1);
     for (i, text) in formatted.into_iter().enumerate() {
         let tone = if i == page { Tone::Value } else { Tone::Dim };
         let width = overlay::display_width(&text) as u16 + 1;
@@ -872,7 +868,8 @@ const LIMITER_AT: u16 = 10;
 /// the title on every page, so opening F10 says what to change.
 fn limiter_row() -> Row {
     let (text, tone) = advisor::limiter();
-    row(Band::Plain, vec![span(1, "Limiter:", Tone::Dim), span(LIMITER_AT, text, tone)])
+    let label = if overlay::is_zh_cn() { "限帧:" } else { "Limiter:" };
+    row(Band::Plain, vec![span(1, label, Tone::Dim), span(LIMITER_AT, text, tone)])
 }
 
 fn control_row_view(r: ControlRow) -> (&'static str, String, &'static str, &'static str) {
